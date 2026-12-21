@@ -1,0 +1,38 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%label str) (%der bytes)) -> (bool str)
+  (%zero (const i64 0))
+  (%cap (const i64 32768))
+  (%fill (const i64 0))
+  (%empty_s (const str ""))
+  (%empty_b (const bytes #x""))
+  (%false (const bool false))
+  (%true (const bool true))
+  (%prefix (const str "-----BEGIN "))
+  (%suffix (const str "-----\n"))
+  (%eprefix (const str "-----END "))
+  (%lb (prim str_as_bytes %label))
+  (%lok (call @_pem_label_ok [] (bytes) -> (bool) %lb))
+  ((%ok %pem)
+    (if %lok
+      (then
+        (%h1 (prim str_concat %prefix %label))
+        (%header_s (prim str_concat %h1 %suffix))
+        (%header_b (prim str_as_bytes %header_s))
+        (%f1 (prim str_concat %eprefix %label))
+        (%footer_s (prim str_concat %f1 %suffix))
+        (%footer_b (prim str_as_bytes %footer_s))
+        ((%cok %chunk0) (prim buf_new %cap %fill))
+        ((%c1 %a1 %u1)
+          (call @_append_piece [] (buf i64 bytes bytes) -> (buf bytes i64) %chunk0 %zero %empty_b %header_b))
+        ((%c2 %a2 %u2)
+          (call @_pem_base64_lines [] (buf i64 bytes bytes) -> (buf bytes i64) %c1 %u1 %a1 %der))
+        ((%c3 %a3 %u3)
+          (call @_append_piece [] (buf i64 bytes bytes) -> (buf bytes i64) %c2 %u2 %a2 %footer_b))
+        (%allb (call @_flush_final [] (buf i64 bytes) -> (bytes) %c3 %u3 %a3))
+        ((%sok %out_s) (prim str_from_bytes %allb))
+        (results %true %out_s))
+      (else
+        (results %false %empty_s))))
+  (results %ok %pem))

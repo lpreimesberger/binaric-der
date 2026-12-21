@@ -1,0 +1,12 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] () -> (bool)
+  (%raw (const bytes #x"000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"))
+  (%k48 (const i64 48))
+  ((%fok %der) (call @der_ecdsa_sig_from_raw [] (bytes) -> (bool bytes) %raw))
+  ((%tok %back) (call @der_ecdsa_sig_to_raw [] (bytes i64) -> (bool bytes) %der %k48))
+  (%eq (prim bytes_eq %raw %back))
+  (%a0 (prim and %fok %tok))
+  (%res (prim and %a0 %eq))
+  (results %res))

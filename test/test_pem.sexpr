@@ -1,0 +1,23 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] () -> (bool)
+  (%label (const str "CERT"))
+  (%der (const bytes #x"deadbeef"))
+  (%expect (const str "-----BEGIN CERT-----\n3q2+7w==\n-----END CERT-----\n"))
+  ((%eok %pem) (call @pem_encode [] (str bytes) -> (bool str) %label %der))
+  (%eq (prim str_eq %pem %expect))
+  (%pb (prim str_as_bytes %pem))
+  (%plen (prim bytes_len %pb))
+  ((%dok %out %next) (call @pem_decode [] (bytes str) -> (bool bytes i64) %pb %label))
+  (%eqd (prim bytes_eq %out %der))
+  (%nextok (prim eq %next %plen))
+  (%empty (const str ""))
+  ((%badok %badpem) (call @pem_encode [] (str bytes) -> (bool str) %empty %der))
+  (%badn (prim not %badok))
+  (%a0 (prim and %eok %eq))
+  (%a1 (prim and %a0 %dok))
+  (%a2 (prim and %a1 %eqd))
+  (%a3 (prim and %a2 %nextok))
+  (%res (prim and %a3 %badn))
+  (results %res))

@@ -1,0 +1,29 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%hay bytes) (%pos i64) (%needle bytes)) -> (bool)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%true (const bool true))
+  (%nlen (prim bytes_len %needle))
+  (%has (prim lt %zero %nlen))
+  ((%res)
+    (if %has
+      (then
+        ((%jf %okf)
+          (theta ((%j i64 %zero) (%ok bool %true))
+            (%idx (prim add %pos %j))
+            ((%hbok %hb) (prim bytes_at %hay %idx))
+            ((%nok %nb) (prim bytes_at %needle %j))
+            (%eqb (prim eq %hb %nb))
+            (%and0 (prim and %ok %hbok))
+            (%and1 (prim and %and0 %nok))
+            (%ok2 (prim and %and1 %eqb))
+            (%j2 (prim add %j %one))
+            (%ltj (prim lt %j2 %nlen))
+            (%cont (prim and %ok2 %ltj))
+            (results %cont %j2 %ok2)))
+        (results %okf))
+      (else
+        (results %true))))
+  (results %res))

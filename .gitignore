@@ -1,0 +1,11 @@
+.binaric/objects/*.sexpr
+.binaric/history/
+target/binaric/
+dist/
+*.bkey.json
+.binaric/provenance/
+.binaric/mirrors.json
+.binaric/pkg-heads.json
+__pycache__/
+*.pyc
+.binaric/debug/

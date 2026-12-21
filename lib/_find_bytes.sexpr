@@ -1,0 +1,39 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%hay bytes) (%needle bytes) (%start i64)) -> (i64)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%neg1 (const i64 -1))
+  (%hlen (prim bytes_len %hay))
+  (%plen (prim bytes_len %needle))
+  (%hasneedle (prim lt %zero %plen))
+  ((%found)
+    (if %hasneedle
+      (then
+        ((%n_ok %nb0) (prim bytes_at %needle %zero))
+        ((%if %foundf)
+          (theta ((%i i64 %start) (%found i64 %neg1))
+            ((%h_ok %hb) (prim bytes_at %hay %i))
+            (%firsteq (prim eq %hb %nb0))
+            (%notfound (prim eq %found %neg1))
+            (%try (prim and %firsteq %notfound))
+            ((%i2 %found2)
+              (if %try
+                (then
+                  (%match (call @_bytes_match_at [] (bytes i64 bytes) -> (bool) %hay %i %needle))
+                  (%take (prim and %notfound %match))
+                  (%fd (select %take %i %found))
+                  (%inc (prim add %i %one))
+                  (results %inc %fd))
+                (else
+                  (%inc (prim add %i %one))
+                  (results %inc %found))))
+            (%inrange (prim lt %i2 %hlen))
+            (%stillnot (prim eq %found2 %neg1))
+            (%cont (prim and %inrange %stillnot))
+            (results %cont %i2 %found2)))
+        (results %foundf))
+      (else
+        (results %start))))
+  (results %found))

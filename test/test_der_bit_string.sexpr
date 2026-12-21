@@ -1,0 +1,22 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] () -> (bool)
+  (%d (const bytes #x"ff"))
+  (%k0 (const i64 0))
+  (%k8 (const i64 8))
+  (%empty (const bytes #x""))
+  (%expect (const bytes #x"030200ff"))
+  ((%ok %out) (call @der_bit_string_encode [] (bytes i64) -> (bool bytes) %d %k0))
+  (%eq (prim bytes_eq %out %expect))
+  ((%ok8 %o8) (call @der_bit_string_encode [] (bytes i64) -> (bool bytes) %d %k8))
+  ((%oke %oe) (call @der_bit_string_encode [] (bytes i64) -> (bool bytes) %empty %k0))
+  (%e8 (prim not %ok8))
+  (%ok8n (prim not %ok8))
+  (%expect_empty (const bytes #x"030100"))
+  (%eqe (prim bytes_eq %oe %expect_empty))
+  (%a0 (prim and %ok %eq))
+  (%a1 (prim and %a0 %ok8n))
+  (%res (prim and %a1 %eqe))
+  (%res2 (prim and %res %oke))
+  (results %res2))

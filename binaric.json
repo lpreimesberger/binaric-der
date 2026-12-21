@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "binaric-der",
+  "license": "MIT",
+  "copyright": [
+    "Copyright (c) 2026 Creative Artistic Technology Camp"
+  ],
+  "store": ".binaric",
+  "roots": {
+    "der_len_encode": "der_len_encode",
+    "der_tlv_encode": "der_tlv_encode",
+    "der_integer_u_encode": "der_integer_u_encode",
+    "der_bit_string_encode": "der_bit_string_encode",
+    "der_oid_encode": "der_oid_encode",
+    "der_read_tlv": "der_read_tlv",
+    "der_unwrap_tag": "der_unwrap_tag",
+    "der_ecdsa_sig_from_raw": "der_ecdsa_sig_from_raw",
+    "der_ecdsa_sig_to_raw": "der_ecdsa_sig_to_raw",
+    "pem_encode": "pem_encode",
+    "pem_decode": "pem_decode"
+  },
+  "targets": {
+    "binaric-der": {
+      "kind": "bundle",
+      "roots": ["*"],
+      "out": "dist/binaric-der.bnr",
+      "deny_effects": ["io", "kv", "secret", "clock", "http", "fs", "net", "crypto", "hw", "raw", "sched", "proc", "env"]
+    }
+  },
+  "tests": [
+    { "name": "der_len_boundaries", "root": "test_der_len", "args": [], "expect_bool": true },
+    { "name": "der_integer_unsigned", "root": "test_der_integer", "args": [], "expect_bool": true },
+    { "name": "der_bit_string", "root": "test_der_bit_string", "args": [], "expect_bool": true },
+    { "name": "der_oid", "root": "test_der_oid", "args": [], "expect_bool": true },
+    { "name": "der_tlv_strict", "root": "test_der_tlv", "args": [], "expect_bool": true },
+    { "name": "der_ecdsa_roundtrip", "root": "test_der_ecdsa", "args": [], "expect_bool": true },
+    { "name": "pem_roundtrip", "root": "test_pem", "args": [], "expect_bool": true }
+  ]
+}

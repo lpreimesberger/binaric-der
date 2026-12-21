@@ -1,0 +1,14 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%buf bytes) (%offset i64) (%expected_tag i64)) -> (bool bytes i64)
+  (%zero (const i64 0))
+  (%empty (const bytes #x""))
+  ((%ok %tag %coff %clen %next)
+    (call @der_read_tlv [] (bytes i64) -> (bool i64 i64 i64 i64) %buf %offset))
+  (%tageq (prim eq %tag %expected_tag))
+  (%valid (prim and %ok %tageq))
+  ((%sok %content) (prim bytes_slice %buf %coff %clen))
+  (%out (select %valid %content %empty))
+  (%next_out (select %valid %next %zero))
+  (results %valid %out %next_out))

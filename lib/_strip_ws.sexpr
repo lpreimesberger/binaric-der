@@ -1,0 +1,49 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%body bytes)) -> (bytes)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%k9 (const i64 9))
+  (%k10 (const i64 10))
+  (%k13 (const i64 13))
+  (%k32 (const i64 32))
+  (%cap (const i64 32768))
+  (%fill (const i64 0))
+  (%empty (const bytes #x""))
+  (%n (prim bytes_len %body))
+  ((%cok %chunk0) (prim buf_new %cap %fill))
+  ((%if %cf %uf %af)
+    (theta ((%i i64 %zero) (%tchunk buf %chunk0) (%tused i64 %zero) (%tacc bytes %empty))
+      ((%rok %c) (prim bytes_at %body %i))
+      (%w9 (prim eq %c %k9))
+      (%w10 (prim eq %c %k10))
+      (%w13 (prim eq %c %k13))
+      (%w32 (prim eq %c %k32))
+      (%w1 (prim or %w9 %w10))
+      (%w2 (prim or %w13 %w32))
+      (%isws (prim or %w1 %w2))
+      (%notws (prim not %isws))
+      (%keep (prim and %rok %notws))
+      ((%c1 %a1 %u1)
+        (if %keep
+          (then
+            (%full (prim eq %tused %cap))
+            ((%c0 %a0 %u0)
+              (if %full
+                (then
+                  ((%nc %na) (call @_flush_buf [] (buf i64 bytes) -> (buf bytes) %tchunk %tused %tacc))
+                  (results %nc %na %zero))
+                (else
+                  (results %tchunk %tacc %tused))))
+            (%cb (prim bytes_of_u8 %c))
+            ((%c2 %wok) (prim buf_write %c0 %u0 %cb))
+            (%u2 (prim add %u0 %one))
+            (results %c2 %a0 %u2))
+          (else
+            (results %tchunk %tacc %tused))))
+      (%i2 (prim add %i %one))
+      (%cont (prim lt %i2 %n))
+      (results %cont %i2 %c1 %u1 %a1)))
+  (%res (call @_flush_final [] (buf i64 bytes) -> (bytes) %cf %uf %af))
+  (results %res))

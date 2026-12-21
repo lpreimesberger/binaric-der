@@ -1,0 +1,22 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] () -> (bool)
+  (%oid (const str "1.2.840.10045.4.3.3"))
+  (%expect (const bytes #x"06082a8648ce3d040303"))
+  ((%ok %out) (call @der_oid_encode [] (str) -> (bool bytes) %oid))
+  (%eq (prim bytes_eq %out %expect))
+  (%bad1 (const str "1.40"))
+  ((%b1ok %b1) (call @der_oid_encode [] (str) -> (bool bytes) %bad1))
+  (%bad2 (const str "0"))
+  ((%b2ok %b2) (call @der_oid_encode [] (str) -> (bool bytes) %bad2))
+  (%bad3 (const str "1.01"))
+  ((%b3ok %b3) (call @der_oid_encode [] (str) -> (bool bytes) %bad3))
+  (%n1 (prim not %b1ok))
+  (%n2 (prim not %b2ok))
+  (%n3 (prim not %b3ok))
+  (%a0 (prim and %ok %eq))
+  (%a1 (prim and %a0 %n1))
+  (%a2 (prim and %a1 %n2))
+  (%res (prim and %a2 %n3))
+  (results %res))

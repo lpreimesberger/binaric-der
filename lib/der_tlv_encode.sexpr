@@ -1,0 +1,30 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%tag i64) (%content bytes)) -> (bool bytes)
+  (%zero (const i64 0))
+  (%k255 (const i64 255))
+  (%empty (const bytes #x""))
+  (%false (const bool false))
+  (%true (const bool true))
+  (%neg (prim lt %tag %zero))
+  (%big (prim lt %k255 %tag))
+  (%badtag (prim or %neg %big))
+  ((%ok %out)
+    (if %badtag
+      (then
+        (results %false %empty))
+      (else
+        (%clen (prim bytes_len %content))
+        ((%lok %lbytes) (call @der_len_encode [] (i64) -> (bool bytes) %clen))
+        ((%sok %sout)
+          (if %lok
+            (then
+              (%tb (prim bytes_of_u8 %tag))
+              (%h1 (prim bytes_concat %tb %lbytes))
+              (%all (prim bytes_concat %h1 %content))
+              (results %true %all))
+            (else
+              (results %false %empty))))
+        (results %sok %sout))))
+  (results %ok %out))

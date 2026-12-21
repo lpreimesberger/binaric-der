@@ -1,0 +1,51 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+
+(program [] ((%mag bytes)) -> (bool bytes)
+  (%zero (const i64 0))
+  (%one (const i64 1))
+  (%k2 (const i64 2))
+  (%neg1 (const i64 -1))
+  (%k128 (const i64 128))
+  (%empty (const bytes #x""))
+  (%zb (const bytes #x"00"))
+  (%false (const bool false))
+  (%n (prim bytes_len %mag))
+  (%has (prim lt %zero %n))
+  ((%ok %out)
+    (if %has
+      (then
+        ((%if %idx_f)
+          (theta ((%i i64 %zero) (%idx i64 %neg1))
+            ((%rdf %b) (prim bytes_at %mag %i))
+            (%bz (prim eq %b %zero))
+            (%isnz (prim not %bz))
+            (%notfound (prim lt %idx %zero))
+            (%take (prim and %notfound %isnz))
+            (%idx2 (select %take %i %idx))
+            (%i2 (prim add %i %one))
+            (%c1 (prim lt %i2 %n))
+            (%c2 (prim lt %idx2 %zero))
+            (%cont (prim and %c1 %c2))
+            (results %cont %i2 %idx2)))
+        (%allzero (prim lt %idx_f %zero))
+        ((%content)
+          (if %allzero
+            (then
+              (%zb2 (prim bytes_of_u8 %zero))
+              (results %zb2))
+            (else
+              (%mlen (prim sub %n %idx_f))
+              ((%sok %sl) (prim bytes_slice %mag %idx_f %mlen))
+              (results %sl))))
+        ((%topok %top) (prim bytes_at %content %zero))
+        (%lt128 (prim lt %top %k128))
+        (%top_ge (prim not %lt128))
+        (%pad (select %top_ge %zb %empty))
+        (%content2 (prim bytes_concat %pad %content))
+        ((%tok %tout)
+          (call @der_tlv_encode [] (i64 bytes) -> (bool bytes) %k2 %content2))
+        (results %tok %tout))
+      (else
+        (results %false %empty))))
+  (results %ok %out))
