@@ -25,6 +25,24 @@ All outputs are chunked through `<= 32 KiB` mutable buffers and joined with
 `buf_new` size cap. Internal helpers live in `lib/_*.sexpr` and are not public
 roots.
 
+## Published package
+
+The library ships as one signed package in the catalog published at
+<https://lpreimesberger.github.io/binaric-der>. Trust keys are committed in
+[`keys/`](keys/).
+
+| package | effects | bundle id |
+| --- | --- | --- |
+| `binaric-der` | none (pure) | `9ba4440831051581117968a11ddd4c000178b237cfabffad7f87fc8265d22109` |
+
+Record `seq` 1, license `MIT`, author fingerprint
+`d330227ca04ca3303d74d0ba31b67f207725f0b8c671b6077db85fb6a218e023`.
+
+```sh
+binaric pkg search --index https://lpreimesberger.github.io/binaric-der \
+  --trust keys/catalog.bpub.json
+```
+
 ## Build and test
 
 ```sh
